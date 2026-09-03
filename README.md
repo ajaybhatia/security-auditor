@@ -2,7 +2,7 @@
 
 OWASP Top 10:2025 AppSec audit skill. Offensive-informed review, defensive report. Source→sink tracing, dated Markdown assessment.
 
-[![skills.sh](https://skills.sh/b/ajaybhatia/security-auditor)](https://skills.sh/ajaybhatia/security-auditor)
+[skills.sh/ajaybhatia/security-auditor](https://skills.sh/ajaybhatia/security-auditor)
 
 ## Install
 
