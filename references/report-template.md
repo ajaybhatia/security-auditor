@@ -1,56 +1,73 @@
 # Report template
 
-Write this file to `audit/YYYY-MM-DD/security-audit-report.md`. Replace every `{{placeholder}}`. Do not omit sections. If a section has no items, write `None.` — do not delete the heading.
+Fill in every section. An empty section says `None.` Mask secrets, and quote text from the target as evidence only.
 
 ```markdown
 # Security Audit Report
 
 - **Target:** {{path or repo URL}}
 - **Date:** {{YYYY-MM-DD}}
-- **Auditor:** Principal Security Vulnerability Engineer (white-hat methodology)
-- **Standard:** OWASP Top 10:2025 (https://owasp.org/Top10/2025/)
-- **Scope:** {{tree / packages / services actually reviewed}}
+- **Coverage:** {{COMPLETE for the critical and code tiers | PARTIAL: what was not checked}}
+- **Method:** static review and scanners. No code from the target was run {{or: list what was run, with the user's approval}}.
 
-## Executive Summary
+## Summary
 
-{{3–8 sentences: posture, what was reviewed, worst confirmed class of issue.}}
+{{Start with what was not checked, if anything. Then 3–6 sentences: posture, worst confirmed issue, what to fix first.}}
 
-- **Risk score:** {{Critical|High|Medium|Low|Informational}} (worst confirmed finding)
-- **Confirmed findings:** {{n}} (Critical {{n}} / High {{n}} / Medium {{n}} / Low {{n}} / Informational {{n}})
-- **Key surfaces:** {{authn/authz, injection, config, supply chain, ...}}
+- **Risk:** {{worst confirmed severity}}
+- **Confirmed:** Critical {{n}}, High {{n}}, Medium {{n}}, Low {{n}}, Informational {{n}}
+- **Likely, needs a check:** {{n}}
 
-## Vulnerability Findings
+## Threat model
+
+- **Entry points:** {{path:line}}
+- **Roles and identities:** {{...}}
+- **Trust boundaries:** {{...}}
+- **Sensitive data:** {{...}}
+- **Attackers considered:** {{anonymous, logged-in user, other tenant, author of content a model reads, contributor, dependency publisher}}
+- **Model call sites:** {{one line each: input → tools and data → output → what stops it, or "no model use found"}}
+
+## Confirmed findings
 
 ### {{N}}. [{{SEVERITY}}] {{Title}}
 
-- **OWASP:** {{A0X:2025 Name}} — {{https://owasp.org/Top10/2025/A0X_2025-.../}}
-- **Review lens:** {{credential surface | protocol/trust boundary | misconfig | supply chain | authentication | design}}
-- **Location:** `{{path:line}}`
-- **Mechanism:** {{how the path works in this code}}
-- **Impact:** {{what a relevant attacker can do}}
-- **Remediation:**
-  {{control to add}}
+- **OWASP:** {{ID:edition Name}} — {{URL}}
+- **Location:** source `{{path:line}}` → sink `{{path:line}}`
+- **Mechanism:** {{the path, hop by hop, and the missing control}}
+- **Impact:** {{who can do what}}
+- **Verified by:** {{guards looked for and not found}}
+- **Fix:** {{the control to add}}
 
   ```{{lang}}
-  {{secure snippet — fix only}}
+  {{secure snippet, fix only}}
   ```
 
-## Architectural Hardening Recommendations
+## Likely findings
 
-1. {{systemic control that prevents regression — not a repeat of one finding's snippet}}
-2. ...
+{{Same block, with "Unseen hop:" and "How to check:" in place of "Verified by:".}}
 
-## Coverage Notes
+## Dismissed leads
 
-- **Reviewed:** {{dirs, manifests, route files}}
-- **Not reviewed / blockers:** {{vendored, generated, missing prod config, no live env}}
-- **Assumptions:** {{auth model, threat actor}}
+| Lead | Why it is safe |
+|---|---|
+| {{rule or suspicion, path:line}} | {{guard at path:line}} |
+
+{{Group repeats of one rule on one line, with a count.}}
+
+## Hardening
+
+1. {{a systemic control that prevents a class of finding}}
+
+## Coverage
+
+{{Output of `audit.py coverage`, unedited.}}
+
+Reads are recorded by the auditor, not measured.
+
+| Scanner | Status | Detail |
+|---|---|---|
+| {{every scanner in scans.json}} | {{ran, missing, failed, skipped or not-applicable}} | {{...}} |
+
+- **Not visible from the repository:** {{production config, branch protection, cloud settings}}
+- **Assumptions:** {{...}}
 ```
-
-Chat reply after write:
-
-```
-Audit complete. Risk: {{score}}. {{n}} confirmed findings. Report: audit/{{YYYY-MM-DD}}/security-audit-report.md
-```
-
-Then at most five bullets (worst first). The file is canonical.
